@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # Only the Node version we run in production (22) should block a release.
+    # Failures on the other versions are informational.
+    continue-on-error: ${{ matrix.node-version != 22 }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # 22 is the NodeJS version we run in production, 24 is the next one we
+        # will support and 25 is an alternate version we support or want to
+        # support in the (far) future. It can either be lower or higher than
+        # the current Node version we run in production.
+        node-version: [22, 24, 25]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          NODE_ENV: production
+      - run: npm run test-ci
+      - name: Upload coverage to Codecov
+        if: matrix.node-version == 22
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: coverage/lcov.info
+          token: ${{ secrets.CODECOV_TOKEN }}
+      # Run integration tests using an addons-linter binary in a
+      # production-like environment.
+      - run: npm run test-integration:production
+      - name: Lint
+        if: matrix.node-version == 22
+        run: |
+          npm run lint
+          npm run prettier-ci
+      - name: Build rules
+        if: matrix.node-version == 22
+        run: |
+          npm run build-rules
+          # This will return a non-zero exit code if content in the docs/
+          # folder has changed. When this fails, run the following command
+          # and commit the changes:
+          #
+          #   npm run build-rules
+          #
+          git diff --name-only --exit-code docs
+      # This invokes `npm install`, so it should run after everything above.
+      - run: npm run webext-test-functional
+      - run: npm run smoke-test-eslint-version-conflicts
+
+  publish:
+    # Publish to npm when a release is published (this replaces the CircleCI
+    # `release-tag` job, which ran on tags).
+    if: github.event_name == 'release'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run build
+        env:
+          NODE_ENV: production
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
