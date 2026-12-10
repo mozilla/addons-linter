@@ -70,11 +70,11 @@
     "yauzl": "3.4.0"
   },
   "devDependencies": {
-    "@babel/cli": "8.1.4",
-    "@babel/core": "8.1.4",
-    "@babel/eslint-parser": "8.1.2",
-    "@babel/preset-env": "8.1.4",
-    "@babel/register": "8.1.2",
+    "@babel/cli": "8.1.5",
+    "@babel/core": "8.1.5",
+    "@babel/eslint-parser": "8.1.5",
+    "@babel/preset-env": "8.1.5",
+    "@babel/register": "8.1.5",
     "async": "3.2.6",
     "babel-jest": "30.5.2",
     "babel-loader": "10.1.1",
