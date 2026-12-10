@@ -290,4 +290,167 @@ describe('LocaleMessagesJSONParser', () => {
       expect(result).toEqual(undefined);
     });
   });
+
+  describe('placeholders compared with the default locale', () => {
+    const defaultLocaleMessages = {
+      app_lowest_price: {
+        message: 'SteamDB lowest recorded price is <b>$price$</b>',
+        placeholders: {
+          price: { content: '$1', example: '1,99€' },
+        },
+      },
+      greeting: {
+        message: 'Hello $name$!',
+        placeholders: {
+          name: { content: 'Mr. $1' },
+        },
+      },
+    };
+
+    function getWarnings(
+      localeMessages,
+      {
+        addonMetadata = { defaultLocale: 'en', defaultLocaleMessages },
+        filename = '_locales/ru/messages.json',
+      } = {}
+    ) {
+      const addonsLinter = new Linter({ _: ['bar'] });
+      const localeMessagesJSONParser = new LocaleMessagesJSONParser(
+        JSON.stringify(localeMessages),
+        addonsLinter.collector,
+        addonMetadata,
+        { filename }
+      );
+      localeMessagesJSONParser.parse();
+      return addonsLinter.collector.warnings;
+    }
+
+    function translatedPrice(content) {
+      return {
+        app_lowest_price: {
+          message:
+            'Минимальная зафиксированная цена на SteamDB — <b>$price$</b>',
+          placeholders: {
+            price: { content, example: '1,99€' },
+          },
+        },
+      };
+    }
+
+    it('should warn when a placeholder uses a different argument', () => {
+      const warnings = getWarnings(translatedPrice('$2'));
+      expect(warnings.length).toEqual(1);
+      expect(warnings[0].code).toEqual(
+        messages.PLACEHOLDER_CONTENT_MISMATCH.code
+      );
+      expect(warnings[0].message).toEqual(
+        messages.PLACEHOLDER_CONTENT_MISMATCH.message
+      );
+      expect(warnings[0].file).toEqual('_locales/ru/messages.json');
+      expect(warnings[0].instancePath).toEqual(
+        '/app_lowest_price/placeholders/price'
+      );
+    });
+
+    it('should not warn when a placeholder uses the same argument', () => {
+      expect(getWarnings(translatedPrice('$1'))).toEqual([]);
+    });
+
+    it('should ignore translated text around the argument', () => {
+      const warnings = getWarnings({
+        greeting: {
+          message: 'Hallo $name$!',
+          placeholders: { name: { content: 'Herr $1' } },
+        },
+      });
+      expect(warnings).toEqual([]);
+    });
+
+    it('should warn when a placeholder drops the argument', () => {
+      const warnings = getWarnings({
+        greeting: {
+          message: 'Hallo $name$!',
+          placeholders: { name: { content: 'Herr' } },
+        },
+      });
+      expect(warnings.length).toEqual(1);
+      expect(warnings[0].instancePath).toEqual('/greeting/placeholders/name');
+    });
+
+    it('should compare message and placeholder names case-insensitively', () => {
+      const warnings = getWarnings({
+        App_Lowest_Price: {
+          message: '$PRICE$',
+          placeholders: { PRICE: { content: '$2' } },
+        },
+      });
+      expect(warnings.length).toEqual(1);
+      expect(warnings[0].instancePath).toEqual(
+        '/App_Lowest_Price/placeholders/PRICE'
+      );
+    });
+
+    it('should treat "$$" as a literal dollar sign', () => {
+      // "$$1" is the text "$1", not the first argument.
+      expect(getWarnings(translatedPrice('$$1')).length).toEqual(1);
+      expect(getWarnings(translatedPrice('$$ $1'))).toEqual([]);
+    });
+
+    it('should read all the digits of an argument', () => {
+      // Firefox reads "$12" as the 12th argument, not "$1" followed by "2".
+      expect(getWarnings(translatedPrice('$12')).length).toEqual(1);
+    });
+
+    it('should ignore messages and placeholders missing from the default locale', () => {
+      const warnings = getWarnings({
+        other_message: {
+          message: '$price$',
+          placeholders: { price: { content: '$2' } },
+        },
+        app_lowest_price: {
+          message: '$cost$',
+          placeholders: { cost: { content: '$2' } },
+        },
+      });
+      expect(warnings).toEqual([]);
+    });
+
+    it('should leave a placeholder without content to the schema validation', () => {
+      const addonsLinter = new Linter({ _: ['bar'] });
+      const localeMessagesJSONParser = new LocaleMessagesJSONParser(
+        JSON.stringify({
+          app_lowest_price: {
+            message: '$price$',
+            placeholders: { price: { example: '1,99€' } },
+          },
+        }),
+        addonsLinter.collector,
+        { defaultLocale: 'en', defaultLocaleMessages },
+        { filename: '_locales/ru/messages.json' }
+      );
+      localeMessagesJSONParser.parse();
+      const { errors, warnings } = addonsLinter.collector;
+      expect(errors.length).toEqual(1);
+      expect(errors[0].code).toEqual(messages.NO_PLACEHOLDER_CONTENT.code);
+      expect(warnings).toEqual([]);
+    });
+
+    it("should not compare the default locale's own messages", () => {
+      const warnings = getWarnings(translatedPrice('$2'), {
+        filename: '_locales/en/messages.json',
+      });
+      expect(warnings).toEqual([]);
+    });
+
+    it('should do nothing without the default locale messages', () => {
+      expect(
+        getWarnings(translatedPrice('$2'), {
+          addonMetadata: { defaultLocale: 'en' },
+        })
+      ).toEqual([]);
+      expect(
+        getWarnings(translatedPrice('$2'), { addonMetadata: null })
+      ).toEqual([]);
+    });
+  });
 });
