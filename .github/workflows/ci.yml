@@ -76,6 +76,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,10 +85,12 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
+          package-manager-cache: false # never use caching in release builds
+      # TODO: remove this step below when we switch to Node 24, see:
+      # https://github.com/mozilla/addons-linter/issues/6303
+      - run: npm install -g npm@11 # trusted publishing requires npm >= 11.5.1
       - run: npm ci
       - run: npm run build
         env:
           NODE_ENV: production
       - run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
