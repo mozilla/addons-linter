@@ -26,7 +26,7 @@
     "lint": "npm run eslint",
     "prettier": "prettier --write '**'",
     "prettier-ci": "prettier --list-different '**' || (echo '\n\nThis failure means you did not run `npm run prettier-dev` before committing\n\n' && exit 1)",
-    "prettier-dev": "pretty-quick --branch master",
+    "prettier-dev": "pretty-quick --branch main",
     "build-rules": "scripts/build-rules && cp node_modules/github-markdown-css/github-markdown.css docs/github-markdown.css",
     "webext-test-functional": "scripts/webext-test-functional",
     "smoke-test-eslint-version-conflicts": "scripts/smoke-test-eslint-version-conflicts",
