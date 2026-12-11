@@ -1,4 +1,4 @@
-[![codecov](https://codecov.io/gh/mozilla/addons-linter/branch/master/graph/badge.svg)](https://codecov.io/gh/mozilla/addons-linter) [![npm version](https://badge.fury.io/js/addons-linter.svg)](https://badge.fury.io/js/addons-linter)
+[![codecov](https://codecov.io/gh/mozilla/addons-linter/branch/main/graph/badge.svg)](https://codecov.io/gh/mozilla/addons-linter) [![npm version](https://badge.fury.io/js/addons-linter.svg)](https://badge.fury.io/js/addons-linter)
 
 # addons-linter
 
@@ -144,18 +144,18 @@ npm install
 
 #### npm scripts
 
-| Script                          | Description                                                                      |
-| ------------------------------- | -------------------------------------------------------------------------------- |
-| npm test                        | Runs the tests (watches for changes)                                             |
-| npm [run] build                 | Builds the lib (used by CI)                                                      |
-| npm run test-coverage           | Runs the tests with coverage (watches for changes)                               |
-| npm run test-once               | Runs the tests once                                                              |
-| npm run lint                    | Runs ESLint                                                                      |
-| npm run test-coverage-once      | Runs the tests once with coverage                                                |
-| npm run test-integration-linter | Runs our integration test-suite                                                  |
-| npm run prettier                | Automatically format the whole code-base with Prettier                           |
-| npm run prettier-ci             | Run [Prettier][] and fail if some code has been changed without being formatted  |
-| npm run prettier-dev            | Automatically compare and format modified source files against the master branch |
+| Script                          | Description                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------- |
+| npm test                        | Runs the tests (watches for changes)                                            |
+| npm [run] build                 | Builds the lib (used by CI)                                                     |
+| npm run test-coverage           | Runs the tests with coverage (watches for changes)                              |
+| npm run test-once               | Runs the tests once                                                             |
+| npm run lint                    | Runs ESLint                                                                     |
+| npm run test-coverage-once      | Runs the tests once with coverage                                               |
+| npm run test-integration-linter | Runs our integration test-suite                                                 |
+| npm run prettier                | Automatically format the whole code-base with Prettier                          |
+| npm run prettier-ci             | Run [Prettier][] and fail if some code has been changed without being formatted |
+| npm run prettier-dev            | Automatically compare and format modified source files against the main branch  |
 
 ### Building
 
