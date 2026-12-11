@@ -28,6 +28,14 @@ export const MISSING_PLACEHOLDER = {
   description: i18n._('A placeholder used in the message is not defined.'),
 };
 
+export const PLACEHOLDER_CONTENT_MISMATCH = {
+  code: 'PLACEHOLDER_CONTENT_MISMATCH',
+  message: i18n._('Placeholder content does not match the default locale'),
+  description: i18n._(
+    'The placeholder content refers to different arguments ($1, $2...) than the same placeholder in the default locale.'
+  ),
+};
+
 export const INVALID_PLACEHOLDER_NAME = {
   code: 'INVALID_PLACEHOLDER_NAME',
   message: i18n._('Placeholder name contains invalid characters'),

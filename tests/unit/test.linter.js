@@ -874,6 +874,136 @@ describe('Linter.getAddonMetadata()', () => {
     sinon.assert.calledTwice(FakeManifestParser);
     sinon.assert.notCalled(spyManifestParser.validateStaticThemeImages);
   });
+
+  describe('defaultLocaleMessages', () => {
+    const enMessages = { foo: { message: 'Foo' } };
+
+    function linterWithFiles(manifest, files) {
+      const allFiles = { 'manifest.json': manifest, ...files };
+      const fileInfo = Object.fromEntries(
+        Object.entries(allFiles).map(([name, content]) => [
+          name,
+          { size: content.length },
+        ])
+      );
+      const addonLinter = new Linter({ _: ['bar'] });
+      addonLinter.io = {
+        files: fileInfo,
+        getFiles: async () => fileInfo,
+        getFileAsString: async (name) => allFiles[name],
+      };
+      return addonLinter;
+    }
+
+    it("should read the default locale's messages", async () => {
+      const addonLinter = linterWithFiles(
+        validManifestJSON({ default_locale: 'en' }),
+        { '_locales/en/messages.json': JSON.stringify(enMessages) }
+      );
+      const metadata = await addonLinter.getAddonMetadata();
+      expect(metadata.defaultLocale).toEqual('en');
+      expect(metadata.defaultLocaleMessages).toEqual(enMessages);
+    });
+
+    it('should be undefined without a default_locale', async () => {
+      const addonLinter = linterWithFiles(validManifestJSON({}), {
+        '_locales/en/messages.json': JSON.stringify(enMessages),
+      });
+      const metadata = await addonLinter.getAddonMetadata();
+      expect(metadata.defaultLocaleMessages).toBeUndefined();
+    });
+
+    it('should be undefined when the messages file is missing', async () => {
+      const addonLinter = linterWithFiles(
+        validManifestJSON({ default_locale: 'en' }),
+        {}
+      );
+      const metadata = await addonLinter.getAddonMetadata();
+      expect(metadata.defaultLocaleMessages).toBeUndefined();
+    });
+
+    it('should not parse a messages file that is too large', async () => {
+      const addonLinter = linterWithFiles(
+        validManifestJSON({ default_locale: 'en' }),
+        { '_locales/en/messages.json': JSON.stringify(enMessages) }
+      );
+      addonLinter.io.files['_locales/en/messages.json'].size =
+        1024 * 1024 * constants.MAX_FILE_SIZE_TO_PARSE_MB;
+      const metadata = await addonLinter.getAddonMetadata();
+      expect(metadata.defaultLocaleMessages).toBeUndefined();
+    });
+  });
+});
+
+// These tests run the linter against a real (generated) zip file, so that
+// the default locale is read before the locales are scanned in parallel.
+describe('Linter placeholders against the default locale', () => {
+  let tmpDir;
+
+  beforeEach(() => {
+    tmpDir = tmp.dirSync({ mode: '0750', unsafeCleanup: true });
+  });
+
+  afterEach(() => {
+    tmpDir.removeCallback();
+  });
+
+  const scanLocales = async (locales) => {
+    const zipPath = `${tmpDir.name}/addon.zip`;
+    const zipfile = new yazl.ZipFile();
+    zipfile.addBuffer(
+      Buffer.from(validManifestJSON({ default_locale: 'en' })),
+      'manifest.json'
+    );
+    Object.entries(locales).forEach(([locale, localeMessages]) => {
+      zipfile.addBuffer(
+        Buffer.from(JSON.stringify(localeMessages)),
+        `_locales/${locale}/messages.json`
+      );
+    });
+    await new Promise((resolve) => {
+      zipfile.outputStream
+        .pipe(fs.createWriteStream(zipPath))
+        .on('close', resolve);
+      zipfile.end();
+    });
+
+    const addonLinter = new Linter({ _: [zipPath] });
+    // Stub print to prevent output.
+    addonLinter.print = sinon.stub();
+    await addonLinter.scan();
+    return addonLinter.collector.warnings.filter(
+      (warning) => warning.code === messages.PLACEHOLDER_CONTENT_MISMATCH.code
+    );
+  };
+
+  const priceMessages = (content) => ({
+    app_lowest_price: {
+      message: 'Lowest price: $price$',
+      placeholders: { price: { content } },
+    },
+  });
+
+  it('should warn about a placeholder that differs from the default locale', async () => {
+    const warnings = await scanLocales({
+      en: priceMessages('$1'),
+      ru: priceMessages('$2'),
+      de: priceMessages('$1'),
+    });
+    expect(warnings.length).toEqual(1);
+    expect(warnings[0].file).toEqual('_locales/ru/messages.json');
+    expect(warnings[0].instancePath).toEqual(
+      '/app_lowest_price/placeholders/price'
+    );
+  });
+
+  it('should not warn when the placeholders match the default locale', async () => {
+    const warnings = await scanLocales({
+      en: priceMessages('$1'),
+      ru: priceMessages('$1'),
+    });
+    expect(warnings).toEqual([]);
+  });
 });
 
 describe('Linter.extractMetadata()', () => {
