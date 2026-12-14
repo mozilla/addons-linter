@@ -396,7 +396,7 @@
       "name": "getBadgeTextColor",
       "type": "function",
       "description": "Gets the text color of the browser action badge.",
-      "async": true,
+      "async": "callback",
       "parameters": [
         {
           "allOf": [
@@ -405,6 +405,23 @@
             },
             {
               "name": "details"
+            }
+          ]
+        },
+        {
+          "type": "function",
+          "name": "callback",
+          "parameters": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/types/ColorArray"
+                },
+                {
+                  "name": "result",
+                  "description": "The text color of the badge."
+                }
+              ]
             }
           ]
         }
@@ -456,7 +473,7 @@
       "name": "isEnabled",
       "type": "function",
       "description": "Checks whether the browser action is enabled.",
-      "async": true,
+      "async": "callback",
       "parameters": [
         {
           "name": "details",
@@ -469,6 +486,17 @@
               "type": "integer",
               "minimum": 0,
               "description": "The id of the tab for which you want to query its enabled state."
+            }
+          ]
+        },
+        {
+          "type": "function",
+          "name": "callback",
+          "parameters": [
+            {
+              "name": "result",
+              "type": "boolean",
+              "description": "Whether the browser action is enabled."
             }
           ]
         }

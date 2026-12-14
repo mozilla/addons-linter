@@ -806,7 +806,7 @@
       "permissions": [
         "<all_urls>"
       ],
-      "async": true,
+      "async": "callback",
       "parameters": [
         {
           "type": "integer",
@@ -823,6 +823,17 @@
             {
               "name": "options",
               "optional": true
+            }
+          ]
+        },
+        {
+          "type": "function",
+          "name": "callback",
+          "parameters": [
+            {
+              "type": "string",
+              "name": "dataUrl",
+              "description": "A data URL which encodes an image of the captured area of the tab."
             }
           ]
         }
@@ -1187,7 +1198,7 @@
       "permissions": [
         "tabHide"
       ],
-      "async": true,
+      "async": "callback",
       "parameters": [
         {
           "name": "tabIds",
@@ -1199,6 +1210,21 @@
             },
             {
               "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          ]
+        },
+        {
+          "type": "function",
+          "name": "callback",
+          "parameters": [
+            {
+              "name": "tabIds",
+              "type": "array",
+              "description": "The IDs of the tabs that were hidden.",
               "items": {
                 "type": "integer",
                 "minimum": 0

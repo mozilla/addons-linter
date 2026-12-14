@@ -4,12 +4,27 @@
   "permissions": [
     "dns"
   ],
+  "properties": {
+    "dohSettings": {
+      "allOf": [
+        {
+          "$ref": "types#/types/Setting"
+        },
+        {
+          "permissions": [
+            "proxy"
+          ],
+          "description": "Configures DNS over HTTPS (DoH). This setting's value is an object of type $(ref:DoHConfig). Setting it requires the \"proxy\" permission and private browsing access."
+        }
+      ]
+    }
+  },
   "functions": [
     {
       "name": "resolve",
       "type": "function",
       "description": "Resolves a hostname to a DNS record.",
-      "async": true,
+      "async": "callback",
       "parameters": [
         {
           "name": "hostname",
@@ -24,6 +39,23 @@
               "name": "flags",
               "optional": true,
               "default": []
+            }
+          ]
+        },
+        {
+          "type": "function",
+          "name": "callback",
+          "parameters": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/types/DNSRecord"
+                },
+                {
+                  "name": "record",
+                  "description": "The DNS record for the hostname."
+                }
+              ]
             }
           ]
         }
@@ -58,7 +90,7 @@
           "description": "The canonical hostname for this record.  this value is empty if the record was not fetched with the 'canonical_name' flag."
         },
         "isTRR": {
-          "type": "string",
+          "type": "boolean",
           "description": "Record retreived with TRR."
         },
         "addresses": {
@@ -89,6 +121,37 @@
           "priority_medium",
           "speculate"
         ]
+      }
+    },
+    "DoHConfig": {
+      "type": "object",
+      "description": "An object which describes DNS over HTTPS settings. Properties that are not specified are reset to their default value.",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "default",
+            "off",
+            "doh-first",
+            "doh-only"
+          ],
+          "description": "The DNS resolution mode. <code>default</code> lets Firefox decide, <code>off</code> disables DoH, <code>doh-first</code> uses DoH and falls back to the native resolver if DoH fails, <code>doh-only</code> only uses DoH."
+        },
+        "url": {
+          "type": "string",
+          "description": "The https URL of the DoH server. An empty string means the Firefox default DoH server. Only allowed in <code>doh-first</code> and <code>doh-only</code> modes."
+        },
+        "bootstrapAddress": {
+          "type": "string",
+          "description": "An IPv4 or IPv6 address of the DoH server, used instead of resolving the hostname of <code>url</code> with the native resolver. Only allowed in <code>doh-first</code> and <code>doh-only</code> modes."
+        },
+        "excludedDomains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Domains, including their subdomains, that are always resolved with the native resolver."
+        }
       }
     }
   }
