@@ -13,6 +13,17 @@
               "description": "Declares a widget provided by a privileged extension."
             }
           ]
+        },
+        "generated_widget": {
+          "allOf": [
+            {
+              "$ref": "#/types/GeneratedWidget"
+            },
+            {
+              "privileged": true,
+              "description": "Declares a widget generated from a prompt. Marked privileged to reserve it for generated widgets, so addons-linter reports it as an error in submissions to AMO. Generated widgets themselves run unprivileged."
+            }
+          ]
         }
       }
     }
@@ -74,6 +85,109 @@
         "page",
         "sizes"
       ]
+    },
+    "GeneratedWidget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "allOf": [
+            {
+              "$ref": "manifest#/types/ExtensionURL"
+            },
+            {
+              "description": "Path to the widget content."
+            }
+          ]
+        },
+        "sizes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/types/WidgetSize"
+          },
+          "description": "Sizes the widget can be displayed at."
+        },
+        "default_size": {
+          "allOf": [
+            {
+              "$ref": "#/types/WidgetSize"
+            },
+            {
+              "description": "Size the widget is displayed at until one is chosen. Defaults to the first of sizes."
+            }
+          ]
+        }
+      },
+      "required": [
+        "page",
+        "sizes"
+      ]
+    },
+    "GeneratedWidgetManifest": {
+      "$merge": {
+        "source": {
+          "$ref": "builtin_widget#/types/ManifestBase"
+        },
+        "with": {
+          "type": "object",
+          "description": "Represents the manifest of a generated widget, built from its widget.json.",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 75
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "permissions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "storage",
+                  "unlimitedStorage",
+                  "idle"
+                ]
+              }
+            },
+            "optional_permissions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 0,
+              "default": []
+            },
+            "host_permissions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 0,
+              "default": []
+            },
+            "optional_host_permissions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 0,
+              "default": []
+            },
+            "generated_widget": {
+              "$ref": "#/types/GeneratedWidget"
+            }
+          },
+          "required": [
+            "name",
+            "generated_widget"
+          ]
+        }
+      }
     }
   }
 }
