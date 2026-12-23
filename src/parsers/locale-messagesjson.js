@@ -2,7 +2,11 @@ import RJSON from '@fregante/relaxed-json';
 
 import * as messages from 'messages';
 import JSONParser from 'parsers/json';
-import { MESSAGES_JSON, MESSAGE_PLACEHOLDER_REGEXP } from 'const';
+import {
+  LOCALES_DIRECTORY,
+  MESSAGES_JSON,
+  MESSAGE_PLACEHOLDER_REGEXP,
+} from 'const';
 import { validateLocaleMessages } from 'schema/validator';
 import log from 'logger';
 
@@ -157,6 +161,84 @@ export default class LocaleMessagesJSONParser extends JSONParser {
 
       // Reset the regexp
       regexp.lastIndex = 0;
+    });
+
+    this.validatePlaceholdersAgainstDefaultLocale();
+  }
+
+  /*
+   * The arguments ($1, $2...) a placeholder's "content" refers to, matched
+   * the way Firefox substitutes them: "$" followed by digits is an argument
+   * and a run of "$" signs is literal text ("$$1" is the text "$1"). Other
+   * text in "content" is ignored, since a translation may change it.
+   */
+  static getContentArguments(content) {
+    const args = Array.from(
+      content.matchAll(/\$(?:([1-9]\d*)|\$+)/g),
+      (match) => match[1]
+    ).filter(Boolean);
+    return [...new Set(args)].sort().join(',');
+  }
+
+  /*
+   * Warns when a placeholder refers to different arguments than the same
+   * placeholder in the default locale, e.g. "$2" where the default locale
+   * uses "$1": the translated string would then show the wrong value.
+   * Message and placeholder names are case-insensitive, as in the i18n API.
+   */
+  validatePlaceholdersAgainstDefaultLocale() {
+    const defaultMessages = this.addonMetadata?.defaultLocaleMessages;
+    const defaultLocale = this.addonMetadata?.defaultLocale;
+    if (
+      !defaultMessages ||
+      typeof defaultMessages !== 'object' ||
+      this.filename === `${LOCALES_DIRECTORY}/${defaultLocale}/${MESSAGES_JSON}`
+    ) {
+      return;
+    }
+
+    const byLowercaseName = (obj) =>
+      new Map(
+        Object.entries(obj).map(([name, value]) => [name.toLowerCase(), value])
+      );
+    const defaultByName = byLowercaseName(defaultMessages);
+
+    Object.keys(this.parsedJSON).forEach((message) => {
+      const placeholders = this.parsedJSON[message]?.placeholders;
+      const defaultPlaceholders = defaultByName.get(
+        message.toLowerCase()
+      )?.placeholders;
+      if (
+        !placeholders ||
+        typeof placeholders !== 'object' ||
+        !defaultPlaceholders ||
+        typeof defaultPlaceholders !== 'object'
+      ) {
+        return;
+      }
+
+      const defaultByPlaceholder = byLowercaseName(defaultPlaceholders);
+      Object.keys(placeholders).forEach((placeholder) => {
+        const content = placeholders[placeholder]?.content;
+        const defaultContent = defaultByPlaceholder.get(
+          placeholder.toLowerCase()
+        )?.content;
+        // A placeholder without a "content" string is already reported by
+        // the schema validation.
+        if (typeof content !== 'string' || typeof defaultContent !== 'string') {
+          return;
+        }
+        const args = LocaleMessagesJSONParser.getContentArguments(content);
+        const defaultArgs =
+          LocaleMessagesJSONParser.getContentArguments(defaultContent);
+        if (args !== defaultArgs) {
+          this.collector.addWarning({
+            ...messages.PLACEHOLDER_CONTENT_MISMATCH,
+            file: this.filename,
+            instancePath: `/${message}/placeholders/${placeholder}`,
+          });
+        }
+      });
     });
   }
 }

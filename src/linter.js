@@ -24,6 +24,7 @@ import {
 import log from 'logger';
 import Collector from 'collector';
 import DefaultManifestJSONParser from 'parsers/manifestjson';
+import LocaleMessagesJSONParser from 'parsers/locale-messagesjson';
 import BinaryScanner from 'scanners/binary';
 import FilenameScanner from 'scanners/filename';
 import HTMLScanner from 'scanners/html';
@@ -320,6 +321,11 @@ export default class Linter {
       }
 
       this.addonMetadata = manifestParser.getMetadata();
+      this.addonMetadata.defaultLocaleMessages =
+        await this.getDefaultLocaleMessages(
+          files,
+          this.addonMetadata.defaultLocale
+        );
     } else {
       _log.warn(
         `No ${constants.MANIFEST_JSON} was found in the package metadata`
@@ -329,6 +335,38 @@ export default class Linter {
     }
     this.addonMetadata.totalScannedFileSize = 0;
     return this.addonMetadata;
+  }
+
+  /*
+   * The default locale's messages, so that each other locale can be compared
+   * with them while it is scanned (files are scanned in parallel, so a locale
+   * cannot wait for the default one). Problems in the default locale's file
+   * itself are reported when that file is scanned, so they are ignored here.
+   */
+  async getDefaultLocaleMessages(files, defaultLocale) {
+    if (!defaultLocale) {
+      return undefined;
+    }
+    const filename = `${constants.LOCALES_DIRECTORY}/${defaultLocale}/${constants.MESSAGES_JSON}`;
+    if (!Object.prototype.hasOwnProperty.call(files, filename)) {
+      return undefined;
+    }
+    // Same limit as scanFile(): a file this big is reported, not parsed.
+    const fileSize =
+      typeof files[filename].size !== 'undefined'
+        ? files[filename].size
+        : files[filename].uncompressedSize;
+    if (fileSize >= 1024 * 1024 * constants.MAX_FILE_SIZE_TO_PARSE_MB) {
+      return undefined;
+    }
+    const parser = new LocaleMessagesJSONParser(
+      await this.io.getFileAsString(filename),
+      new Collector(this.config),
+      {},
+      { filename }
+    );
+    parser.parse();
+    return parser.parsedJSON;
   }
 
   async checkFileExists(filepath, _lstat = lstat) {

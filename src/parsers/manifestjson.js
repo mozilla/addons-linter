@@ -1546,6 +1546,7 @@ export default class ManifestJSONParser extends JSONParser {
       // This is the strict min *major* version for Firefox for desktop.
       firefoxStrictMinVersion: firefoxStrictMinVersion(this.parsedJSON),
       experimentApiPaths: this.getExperimentApiPaths(),
+      defaultLocale: this.parsedJSON.default_locale,
     };
   }
 }
