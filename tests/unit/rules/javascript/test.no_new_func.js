@@ -11,6 +11,10 @@ describe('no_new_func', () => {
   const validCodes = [
     'var a = new _function("b", "c", "return b+c");',
     'var a = _function("b", "c", "return b+c");',
+    // Known harmless string, used by libraries to get the global object.
+    'var a = Function("return this")();',
+    "var a = Function('return this')();",
+    'var a = new Function("return this")();',
   ];
 
   validCodes.forEach((code) => {
@@ -33,6 +37,19 @@ describe('no_new_func', () => {
       message: ['The Function constructor is eval.'],
       description: [DANGEROUS_EVAL.description],
     },
+    ...[
+      // Any other string is still reported.
+      'var a = Function("return this.b")();',
+      'var a = Function("b", "return this")();',
+      'var a = Function("return " + "this")();',
+      'var a = Function(b)();',
+      'var a = Function()();',
+      'var a = Function.call(null, "return this")();',
+    ].map((code) => ({
+      code,
+      message: ['The Function constructor is eval.'],
+      description: [DANGEROUS_EVAL.description],
+    })),
   ];
 
   invalidCodes.forEach((code) => {

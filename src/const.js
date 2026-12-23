@@ -28,7 +28,6 @@ const NO_UNSANITIZED_METHOD_CUSTOMIZATIONS = {
 export const EXTERNAL_RULE_MAPPING = {
   'no-eval': [ESLINT_WARNING, { allowIndirect: false }],
   'no-implied-eval': ESLINT_WARNING,
-  'no-new-func': ESLINT_WARNING,
   'no-unsanitized/method': [
     ESLINT_WARNING,
     NO_UNSANITIZED_OPTIONS,
@@ -40,6 +39,7 @@ export const EXTERNAL_RULE_MAPPING = {
 export const ESLINT_RULE_MAPPING = {
   'global-require-arg': ESLINT_WARNING,
   'no-document-write': ESLINT_WARNING,
+  'no-new-func': ESLINT_WARNING,
   'webextension-api': ESLINT_WARNING,
   'webextension-deprecated-api': ESLINT_WARNING,
   'webextension-unsupported-api': ESLINT_WARNING,
