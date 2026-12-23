@@ -347,6 +347,17 @@ describe('normalizePath', () => {
   it('should not escape spaces within path', () => {
     expect(normalizePath('foo/bar baz/qux')).toEqual('foo/bar baz/qux');
   });
+
+  it('should decode an encoded percent sign and space', () => {
+    expect(normalizePath('icon%25%20.png')).toEqual('icon% .png');
+  });
+
+  it.each(['icon (96%).png', 'background%.js', 'icon%c3.png'])(
+    'should return null if the path cannot be decoded: %j',
+    (path) => {
+      expect(normalizePath(path)).toBeNull();
+    }
+  );
 });
 
 describe('firefoxStrictMinVersion', () => {

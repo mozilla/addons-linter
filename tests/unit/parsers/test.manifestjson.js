@@ -2916,6 +2916,26 @@ describe('ManifestJSONParser', () => {
       });
     });
 
+    it('adds an error if an icon path has a percent sign that is not encoded', async () => {
+      const addonLinter = new Linter({ _: ['bar'] });
+      const path = 'icons/icon (96%).png';
+      const json = validManifestJSON({ icons: { 32: path } });
+      const manifestJSONParser = new ManifestJSONParser(
+        json,
+        addonLinter.collector,
+        // The file is in the package under this exact name, but Firefox only
+        // finds it if the manifest says `%25`.
+        { io: getStreamableIO({ [path]: EMPTY_PNG.toString('binary') }) }
+      );
+
+      await manifestJSONParser.validateIcons();
+      expect(manifestJSONParser.isValid).toBeFalsy();
+      assertHasMatchingError(addonLinter.collector.errors, {
+        code: messages.MANIFEST_ICON_NOT_FOUND,
+        description: `Icon could not be found at "${path}".`,
+      });
+    });
+
     it('does not add a warning if the browser_action default icon file is valid', async () => {
       const addonLinter = new Linter({ _: ['bar'] });
       const icon = 'tests/fixtures/default.png';
@@ -3363,6 +3383,20 @@ describe('ManifestJSONParser', () => {
         message:
           'A background page defined in the manifest could not be found.',
         description: 'Background page could not be found at "foo.html".',
+      });
+    });
+
+    it('does error if the page has a percent sign that is not encoded', () => {
+      const linter = new Linter({ _: ['bar'] });
+      const manifestJSONParser = new ManifestJSONParser(
+        validManifestJSON({ background: { page: 'foo%.html' } }),
+        linter.collector,
+        { io: { files: { 'foo%.html': '' } } }
+      );
+      expect(manifestJSONParser.isValid).toBeFalsy();
+      assertHasMatchingError(linter.collector.errors, {
+        code: messages.MANIFEST_BACKGROUND_FILE_NOT_FOUND,
+        description: 'Background page could not be found at "foo%.html".',
       });
     });
 
@@ -4020,6 +4054,45 @@ describe('ManifestJSONParser', () => {
         message: `Theme image for "${propName}" could not be found in the package`,
         description: `Theme image for "${propName}" could not be found at "${fileName}"`,
       });
+    });
+
+    it('adds a validation error on a theme image path with a percent sign that is not encoded', async () => {
+      const fileName = 'Scaled (96%).png';
+      const linter = new Linter({ _: ['bar'] });
+      const manifestJSONParser = new ManifestJSONParser(
+        validStaticThemeManifestJSON({
+          theme: { images: { theme_frame: fileName } },
+        }),
+        linter.collector,
+        { io: { files: { [fileName]: '' } } }
+      );
+
+      await manifestJSONParser.validateStaticThemeImages();
+
+      expect(manifestJSONParser.isValid).toEqual(false);
+      assertHasMatchingError(linter.collector.errors, {
+        code: messages.MANIFEST_THEME_IMAGE_NOT_FOUND,
+        description: `Theme image for "theme.images.theme_frame" could not be found at "${fileName}"`,
+      });
+    });
+
+    it('finds a theme image whose percent sign is encoded', async () => {
+      const linter = new Linter({ _: ['bar'] });
+      const manifestJSONParser = new ManifestJSONParser(
+        validStaticThemeManifestJSON({
+          theme: { images: { theme_frame: 'Scaled%20(96%25).png' } },
+        }),
+        linter.collector,
+        {
+          io: getStreamableIO({
+            'Scaled (96%).png': EMPTY_PNG,
+          }),
+        }
+      );
+
+      await manifestJSONParser.validateStaticThemeImages();
+
+      expect(linter.collector.errors).toEqual([]);
     });
 
     it('adds a validation error on theme image file with unsupported file extension', async () => {

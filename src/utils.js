@@ -80,7 +80,13 @@ export function normalizePath(iconPath) {
 
   // Convert filename to unix path separator (as the ones stored
   // into the scanned files map).
-  return upath.toUnix(decodeURIComponent(pathname).slice(1));
+  try {
+    return upath.toUnix(decodeURIComponent(pathname).slice(1));
+  } catch {
+    // Firefox reads the path as a URL, so a literal `%` has to be written as
+    // `%25`. A path that can't be decoded doesn't refer to any file.
+    return null;
+  }
 }
 
 /*

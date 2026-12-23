@@ -1159,11 +1159,15 @@ export default class ManifestJSONParser extends JSONParser {
     const errorIcons = [];
     icons.forEach(([size, iconPath]) => {
       const _path = normalizePath(iconPath);
-      if (!Object.prototype.hasOwnProperty.call(this.io.files, _path)) {
-        if (!errorIcons.includes(_path)) {
-          this.collector.addError(messages.manifestIconMissing(_path));
+      if (
+        _path === null ||
+        !Object.prototype.hasOwnProperty.call(this.io.files, _path)
+      ) {
+        const missingPath = _path ?? iconPath;
+        if (!errorIcons.includes(missingPath)) {
+          this.collector.addError(messages.manifestIconMissing(missingPath));
           this.isValid = false;
-          errorIcons.push(_path);
+          errorIcons.push(missingPath);
         }
       } else if (
         !IMAGE_FILE_EXTENSIONS.includes(getNormalizedExtension(_path))
@@ -1183,7 +1187,7 @@ export default class ManifestJSONParser extends JSONParser {
     const ext = getNormalizedExtension(imagePath);
 
     const fileExists = this.validateFileExistsInPackage(
-      _path,
+      imagePath,
       `theme.images.${manifestPropName}`,
       messages.manifestThemeImageMissing
     );
@@ -1309,8 +1313,11 @@ export default class ManifestJSONParser extends JSONParser {
     messageFunc = messages.manifestBackgroundMissing
   ) {
     const _path = normalizePath(filePath);
-    if (!Object.prototype.hasOwnProperty.call(this.io.files, _path)) {
-      this.collector.addError(messageFunc(_path, type));
+    if (
+      _path === null ||
+      !Object.prototype.hasOwnProperty.call(this.io.files, _path)
+    ) {
+      this.collector.addError(messageFunc(_path ?? filePath, type));
       this.isValid = false;
       return false;
     }
