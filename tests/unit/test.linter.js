@@ -1584,6 +1584,135 @@ describe('Linter.extractMetadata()', () => {
   });
 });
 
+describe('localized manifest fields', () => {
+  async function scan(manifest, locales) {
+    return tmp.withDir(
+      async ({ path }) => {
+        fs.writeFileSync(
+          `${path}/manifest.json`,
+          validManifestJSON({ default_locale: 'en', ...manifest })
+        );
+        for (const [locale, entries] of Object.entries(locales)) {
+          const dir = `${path}/_locales/${locale}`;
+          fs.mkdirSync(dir, { recursive: true });
+          fs.writeFileSync(`${dir}/messages.json`, JSON.stringify(entries));
+        }
+        const linter = new Linter({ _: [path] });
+        await linter.scan({ _console: { log: sinon.stub() } });
+        return linter.collector.errors;
+      },
+      { unsafeCleanup: true }
+    );
+  }
+
+  it('reports a translated name with whitespace in the affected locale', async () => {
+    const errors = await scan(
+      { name: '__MSG_appName__' },
+      {
+        en: { appName: { message: 'My add-on' } },
+        fr: { AppName: { message: ' Mon extension' } },
+      }
+    );
+    expect(errors).toEqual([
+      expect.objectContaining({
+        code: messages.PROP_NAME_INVALID.code,
+        file: '_locales/fr/messages.json',
+        instancePath: '/AppName/message',
+      }),
+    ]);
+  });
+
+  it.each([
+    ['name', 'a'],
+    ['name', 'a'.repeat(46)],
+    ['description', 'a'.repeat(251)],
+  ])('checks the length of the localized %s', async (field, message) => {
+    const errors = await scan(
+      { [field]: '__MSG_label__' },
+      { en: { label: { message } } }
+    );
+    assertHasMatchingError(errors, {
+      code: messages.JSON_INVALID.code,
+      file: '_locales/en/messages.json',
+      instancePath: '/label/message',
+    });
+  });
+
+  it('checks the assembled name with placeholders and default-locale fallback', async () => {
+    const errors = await scan(
+      { name: '__MSG_brand__ - __MSG_title__' },
+      {
+        en: { brand: { message: 'Example' }, title: { message: 'Reader' } },
+        fr: {
+          title: {
+            message: '$TITLE$',
+            placeholders: { title: { content: 'a'.repeat(36) } },
+          },
+        },
+      }
+    );
+    expect(errors).toEqual([
+      expect.objectContaining({
+        code: messages.JSON_INVALID.code,
+        file: '_locales/fr/messages.json',
+        instancePath: '/title/message',
+      }),
+    ]);
+  });
+
+  it('resolves positional placeholders without manifest arguments', async () => {
+    const errors = await scan(
+      { name: '__MSG_brand__' },
+      {
+        en: {
+          brand: {
+            message: 'Reader $FEATURE$',
+            placeholders: { feature: { content: '$1' } },
+          },
+        },
+      }
+    );
+    assertHasMatchingError(errors, {
+      code: messages.PROP_NAME_INVALID.code,
+      file: '_locales/en/messages.json',
+      instancePath: '/brand/message',
+    });
+  });
+
+  it('limits the size of expanded messages', async () => {
+    const errors = await scan(
+      { name: '__MSG_brand__' },
+      {
+        en: {
+          brand: {
+            message: '$title$'.repeat(3000),
+            placeholders: { title: { content: 'a'.repeat(3000) } },
+          },
+        },
+      }
+    );
+    assertHasMatchingError(errors, {
+      code: messages.FILE_TOO_LARGE.code,
+      file: '_locales/en/messages.json',
+      instancePath: '/brand/message',
+    });
+  });
+
+  it('accepts values at the limits and ignores unrelated messages', async () => {
+    const errors = await scan(
+      { name: '__MSG_app__', description: '__MSG_desc__' },
+      {
+        en: {
+          app: { message: '𐐀'.repeat(45) },
+          desc: { message: 'x'.repeat(250) },
+        },
+        fr: { other: { message: '  ' } },
+      }
+    );
+    expect(errors).toEqual([]);
+  });
+});
+
 describe('Linter.run()', () => {
   const fakeConsole = {
     log: sinon.stub(),

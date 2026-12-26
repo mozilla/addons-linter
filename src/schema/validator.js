@@ -395,6 +395,12 @@ export class SchemaValidator {
     return this._localeValidator;
   }
 
+  getManifestFieldValidator(field) {
+    return this._validator.compile(
+      this.schemaObject.types.ManifestBase.properties[field]
+    );
+  }
+
   _compileAddonValidator(validator) {
     const { minimum, maximum } = this.allowedManifestVersionsRange;
     const manifestVersion = this.addonManifestVersion;
