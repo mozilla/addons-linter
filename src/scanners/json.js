@@ -14,6 +14,7 @@ export default class JSONScanner extends BaseScanner {
 
   async scan() {
     const json = await this.getContents();
+    let localeMessages;
 
     if (
       this.filename.endsWith(MESSAGES_JSON) &&
@@ -26,6 +27,9 @@ export default class JSONScanner extends BaseScanner {
         { filename: this.filename }
       );
       localeMessagesJSONParser.parse();
+      if (localeMessagesJSONParser.isValid) {
+        localeMessages = localeMessagesJSONParser;
+      }
     } else {
       const jsonParser = new JSONParser(
         json,
@@ -37,6 +41,7 @@ export default class JSONScanner extends BaseScanner {
     }
 
     return {
+      localeMessages,
       linterMessages: [],
       scannedFiles: [this.filename],
     };

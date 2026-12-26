@@ -10,6 +10,7 @@ import { mozCompare } from 'addons-moz-compare';
 
 import { getDefaultConfigValue } from 'yargs-options';
 import {
+  getValidator,
   validateAddon,
   validateDictionary,
   validateLangPack,
@@ -49,6 +50,9 @@ import {
   parseCspPolicy,
 } from 'utils';
 import BLOCKED_CONTENT_SCRIPT_HOSTS from 'blocked_content_script_hosts.txt';
+
+const LOCALIZED_FIELDS = ['name', 'description'];
+const MESSAGE_REFERENCE = /__MSG_([A-Za-z0-9@_]+?)__/g;
 
 async function getStreamImageSize(stream) {
   const chunks = [];
@@ -818,7 +822,7 @@ export default class ManifestJSONParser extends JSONParser {
       }
     }
 
-    this.validateName();
+    this.validateName(this.parsedJSON.name);
     this.validateVersionString();
 
     if (this.parsedJSON.default_locale) {
@@ -911,13 +915,105 @@ export default class ManifestJSONParser extends JSONParser {
     this.validateIncognito();
   }
 
+  addLocaleMessages(parser) {
+    if (!this.parsedJSON.default_locale) {
+      return;
+    }
+
+    // Retain only messages used in the manifest, not every translation
+    // or the contents of the files scanned in parallel.
+    if (!this.localeMessages) {
+      this.localeMessages = new Map();
+      this.messageKeys = new Set();
+      for (const field of LOCALIZED_FIELDS) {
+        const value = this.parsedJSON[field];
+        if (typeof value === 'string') {
+          for (const [, key] of value.matchAll(MESSAGE_REFERENCE)) {
+            this.messageKeys.add(key.toLowerCase());
+          }
+        }
+      }
+    }
+
+    if (!this.messageKeys.size) {
+      return;
+    }
+    const translations = new Map();
+    for (const key of Object.keys(parser.parsedJSON)) {
+      const id = key.toLowerCase();
+      if (this.messageKeys.has(id)) {
+        const value = parser.getMessage(key);
+        if (value !== undefined) {
+          translations.set(id, { key, value });
+        }
+      }
+    }
+    if (translations.size) {
+      this.localeMessages.set(parser.filename, translations);
+    }
+  }
+
+  validateLocalizedFields() {
+    if (!this.localeMessages?.size) {
+      return;
+    }
+    // Wait until all files have been scanned: any locale can fall back to
+    // the default locale, irrespective of its order in the archive.
+    const defaults = this.localeMessages.get(
+      `${LOCALES_DIRECTORY}/${this.parsedJSON.default_locale}/${MESSAGES_JSON}`
+    );
+    const validator = getValidator({
+      ...this.schemaValidatorOptions,
+      addonManifestVersion: this.parsedJSON.manifest_version,
+    });
+    LOCALIZED_FIELDS.forEach((field) => {
+      const value = this.parsedJSON[field];
+      if (typeof value !== 'string' || !value.includes('__MSG_')) {
+        return;
+      }
+      const validate = validator.getManifestFieldValidator(field);
+      // The schema has already reported invalid untranslated fields.
+      if (!validate(value)) {
+        return;
+      }
+      this.localeMessages.forEach((translations, file) => {
+        let key;
+        const localized = value.replace(MESSAGE_REFERENCE, (match, name) => {
+          const id = name.toLowerCase();
+          const translation = translations.get(id);
+          if (translation) {
+            key ??= translation.key;
+            return translation.value;
+          }
+          return defaults?.get(id)?.value ?? match;
+        });
+        // A field inherited entirely from the default locale is checked there.
+        if (!key) {
+          return;
+        }
+        const location = { file, instancePath: `/${key}/message` };
+        if (!validate(localized)) {
+          for (const error of validate.errors) {
+            this.collector.addError({
+              ...this.errorLookup({ ...error, instancePath: `/${field}` }),
+              ...location,
+            });
+          }
+          this.isValid = false;
+        }
+        if (field === 'name') {
+          this.validateName(localized, location);
+        }
+      });
+    });
+  }
+
   /**
    * This method validates the manifest's name property in addition to the
    * basic json schema validation. The name should not contain unnecessary
    * whitespaces.
    */
-  validateName() {
-    const { name } = this.parsedJSON;
+  validateName(name, location) {
     // The JSON schema validation already emits an error for non-string values.
     if (typeof name !== 'string') {
       return;
@@ -928,7 +1024,7 @@ export default class ManifestJSONParser extends JSONParser {
     // https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/trim
     const trimmedName = name.trim();
     if (trimmedName !== name || trimmedName.length < 2) {
-      this.collector.addError(messages.PROP_NAME_INVALID);
+      this.collector.addError({ ...messages.PROP_NAME_INVALID, ...location });
       this.isValid = false;
     }
   }

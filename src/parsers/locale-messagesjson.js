@@ -2,7 +2,11 @@ import RJSON from '@fregante/relaxed-json';
 
 import * as messages from 'messages';
 import JSONParser from 'parsers/json';
-import { MESSAGES_JSON, MESSAGE_PLACEHOLDER_REGEXP } from 'const';
+import {
+  MAX_FILE_SIZE_TO_PARSE_MB,
+  MESSAGES_JSON,
+  MESSAGE_PLACEHOLDER_REGEXP,
+} from 'const';
 import { validateLocaleMessages } from 'schema/validator';
 import log from 'logger';
 
@@ -79,6 +83,40 @@ export default class LocaleMessagesJSONParser extends JSONParser {
       Object.prototype.hasOwnProperty.call(messageObj, 'placeholders') &&
       this.getLowercasePlaceholders(message).includes(placeholder.toLowerCase())
     );
+  }
+
+  getMessage(key) {
+    const { message, placeholders } = this.parsedJSON[key];
+    if (!message.includes('$')) {
+      return message;
+    }
+
+    // Firefox expands named placeholders before positional substitutions.
+    // The latter have no arguments when localizing a manifest field.
+    const contents = new Map();
+    for (const [name, { content }] of Object.entries(placeholders ?? {})) {
+      contents.set(name.toLowerCase(), content);
+    }
+    // A short message can repeat a large placeholder many times. Apply the
+    // scanner's size limit before building the expanded string.
+    let remaining = MAX_FILE_SIZE_TO_PARSE_MB * 1024 * 1024 - message.length;
+    const expanded = message.replace(
+      new RegExp(MESSAGE_PLACEHOLDER_REGEXP, 'g'),
+      (match, name) => {
+        const content = contents.get(name.toLowerCase()) ?? '';
+        remaining -= Math.max(0, content.length - match.length);
+        return remaining < 0 ? '' : content;
+      }
+    );
+    if (remaining < 0) {
+      this.collector.addError({
+        ...messages.FILE_TOO_LARGE,
+        file: this.filename,
+        instancePath: `/${key}/message`,
+      });
+      return undefined;
+    }
+    return expanded.replace(/\$(?:[1-9]\d*|(\$+))/g, '$1');
   }
 
   _validate() {

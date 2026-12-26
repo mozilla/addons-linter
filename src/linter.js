@@ -320,6 +320,7 @@ export default class Linter {
       }
 
       this.addonMetadata = manifestParser.getMetadata();
+      this.manifestParser = manifestParser;
     } else {
       _log.warn(
         `No ${constants.MANIFEST_JSON} was found in the package metadata`
@@ -445,6 +446,9 @@ export default class Linter {
       });
 
       scanResult = await scanner.scan();
+      if (scanResult.localeMessages) {
+        this.manifestParser?.addLocaleMessages(scanResult.localeMessages);
+      }
     }
 
     // messages should be a list of raw message data objects.
@@ -548,6 +552,7 @@ export default class Linter {
       });
 
       await this.scanFiles(filesWithoutJSLibraries);
+      this.manifestParser?.validateLocalizedFields();
       this.closeIO();
 
       this.print(deps._console);
