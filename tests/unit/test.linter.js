@@ -457,6 +457,8 @@ describe('Linter.getScanner()', () => {
     'META-INF/manifest.mf',
     'mozilla-recommendation.json',
     'some/subfolder/mozilla-recommendation.json',
+    '.git/config',
+    '.git/refs/heads/foo.js',
   ];
 
   shouldBeFilenameScanned.forEach((filename) => {
