@@ -25,6 +25,12 @@ export default class FilenameScanner extends BaseScanner {
         type: constants.VALIDATION_WARNING,
         file: this.filename,
       });
+    } else if (constants.RESERVED_FILENAMES.includes(filenameWithoutPath)) {
+      this.linterMessages.push({
+        ...messages.RESERVED_FILENAME,
+        type: constants.VALIDATION_ERROR,
+        file: this.filename,
+      });
     } else if (constants.FLAGGED_FILE_REGEX.test(this.filename)) {
       this.linterMessages.push({
         ...messages.FLAGGED_FILE,
@@ -35,12 +41,6 @@ export default class FilenameScanner extends BaseScanner {
       this.linterMessages.push({
         ...messages.FLAGGED_FILE_EXTENSION,
         type: constants.VALIDATION_WARNING,
-        file: this.filename,
-      });
-    } else if (constants.RESERVED_FILENAMES.includes(filenameWithoutPath)) {
-      this.linterMessages.push({
-        ...messages.RESERVED_FILENAME,
-        type: constants.VALIDATION_ERROR,
         file: this.filename,
       });
     } else {

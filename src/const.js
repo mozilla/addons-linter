@@ -110,7 +110,8 @@ export const MANIFEST_VERSION_MAX = 3;
 export const MAX_FILE_SIZE_TO_PARSE_MB = 5;
 
 export const HIDDEN_FILE_REGEX = /^__MACOSX\//;
-export const FLAGGED_FILE_REGEX = /thumbs\.db$|\.DS_Store$|\.orig$|\.old$|~$/i;
+export const FLAGGED_FILE_REGEX =
+  /thumbs\.db$|\.DS_Store$|\.orig$|\.old$|~$|(^|\/)\.git(\/|$)/i;
 export const ALREADY_SIGNED_REGEX = /^META-INF\/manifest\.mf/;
 export const PERMS_DATAPATH_REGEX =
   /^\/(permissions|optional_permissions|host_permissions)\/([\d+])/;

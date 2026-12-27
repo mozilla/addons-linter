@@ -81,6 +81,10 @@ describe('Hidden and Flagged File Regexes', () => {
     'whatever/.DS_STORE',
     'whatever/.DS_Store',
     'something~',
+    '.git',
+    '.git/config',
+    '.git/objects/pack/pack-1a2b3c.pack',
+    'vendor/lib/.git/HEAD',
   ];
 
   matchingFlaggedFiles.forEach((filePath) => {
@@ -96,6 +100,11 @@ describe('Hidden and Flagged File Regexes', () => {
     'Thumbs.db/foo',
     'whatever.orig/something',
     'whatever.old/something',
+    '.gitignore',
+    '.gitattributes',
+    '.github/workflows/ci.yml',
+    'something.git/config',
+    'foo/git/config',
   ];
 
   nonMatchingFlaggedFiles.forEach((filePath) => {
