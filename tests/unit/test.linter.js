@@ -591,7 +591,7 @@ describe('Linter.textOutput()', () => {
     const text = addonLinter.textOutput();
     expect(addonLinter.output.summary.errors).toEqual(1);
     expect(text).toContain('Validation Summary:');
-    expect(text).toContain('WHATEVER_ERROR');
+    expect(text).toContain('WHATEVER_ERROR (error)');
     expect(text).toContain('whatever error message');
     expect(text).toContain('whatever error description');
   });
@@ -606,7 +606,7 @@ describe('Linter.textOutput()', () => {
     const text = addonLinter.textOutput();
     expect(addonLinter.output.summary.notices).toEqual(1);
     expect(text).toContain('Validation Summary:');
-    expect(text).toContain('WHATEVER_NOTICE');
+    expect(text).toContain('WHATEVER_NOTICE (notice)');
     expect(text).toContain('whatever notice message');
     expect(text).toContain('whatever notice description');
   });
@@ -621,9 +621,12 @@ describe('Linter.textOutput()', () => {
     const text = addonLinter.textOutput();
     expect(addonLinter.output.summary.warnings).toEqual(1);
     expect(text).toContain('Validation Summary:');
-    expect(text).toContain('WHATEVER_WARNING');
+    expect(text).toContain('WHATEVER_WARNING (warning)');
     expect(text).toContain('whatever warning message');
     expect(text).toContain('whatever warning description');
+    expect(text).toContain(
+      '\nWHATEVER_WARNING (warning)\nwhatever warning message whatever warning description\n'
+    );
   });
 
   it('should include file location in output', () => {
@@ -638,7 +641,7 @@ describe('Linter.textOutput()', () => {
     });
     const text = addonLinter.textOutput();
     expect(addonLinter.output.summary.errors).toEqual(1);
-    expect(text).toContain('test.js:20:5');
+    expect(text).toContain('  at test.js:20:5');
   });
 
   it('should group messages by code', () => {
@@ -660,8 +663,8 @@ describe('Linter.textOutput()', () => {
     const text = addonLinter.textOutput();
     expect(addonLinter.output.summary.errors).toEqual(2);
     expect(text).toContain('WHATEVER_ERROR');
-    expect(text).toContain('test1.js:10');
-    expect(text).toContain('test2.js:20');
+    expect(text).toContain('  at test1.js:10');
+    expect(text).toContain('  at test2.js:20');
     // The code should only appear once (grouped)
     const codeMatches = text.match(/WHATEVER_ERROR/g);
     expect(codeMatches).toHaveLength(1);

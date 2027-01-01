@@ -187,12 +187,12 @@ export default class Linter {
         });
 
         Object.entries(groupedMessages).forEach(([code, list]) => {
-          out.push(this.colorize(type)(`  ${code}`));
+          out.push(this.colorize(type)(`${code} (${type})`));
           const parts = [list[0].message];
           if (list[0].message !== list[0].description) {
             parts.push(list[0].description);
           }
-          out.push(`  ${parts.join(' ')}`);
+          out.push(parts.join(' '));
           list.forEach((message) => {
             let location = message.file || 'N/A';
             if (message.file && message.line) {
@@ -201,7 +201,7 @@ export default class Linter {
                 location += `:${message.column}`;
               }
             }
-            out.push(`    ${location}`);
+            out.push(`  at ${location}`);
           });
           out.push('');
         });
