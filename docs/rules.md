@@ -9,10 +9,8 @@ Rules are sorted by severity.
 | Message code                | Severity | Description                                                                            |
 | --------------------------- | -------- | -------------------------------------------------------------------------------------- |
 | `KNOWN_LIBRARY`             | notice   | This is version of a JS library is known and generally accepted.                       |
-| `OPENDIALOG_NONLIT_URI`     | notice   | openDialog called with non-literal parameter.                                          |
 | `UNEXPECTED_GLOBAL_ARG`     | warning  | Unexpected global passed as an argument.                                               |
 | `NO_IMPLIED_EVAL`           | warning  | disallow the use of `eval()`-like methods.                                             |
-| `OPENDIALOG_REMOTE_URI`     | warning  | openDialog called with non-local URI.                                                  |
 | `NO_DOCUMENT_WRITE`         | warning  | Use of `document.write` strongly discouraged.                                          |
 | `JS_SYNTAX_ERROR`           | warning  | JavaScript compile-time error.                                                         |
 | `UNADVISED_LIBRARY`         | warning  | This version of a JS library is not recommended.                                       |
@@ -127,6 +125,7 @@ Rules are sorted by severity.
 | `PERMISSION_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION` | notice   | Permission not compatible with Firefox for Android at `applications.gecko.strict_min_version`                                                                                                                                                                                                                                                            |
 | `IGNORED_APPLICATIONS_PROPERTY`                         | warning  | Usage of both `applications` and `browser_specific_settings` properties                                                                                                                                                                                                                                                                                  |
 | `RESTRICTED_HOMEPAGE_URL`                               | error    | Linking to addons.mozilla.org in `homepage_url` or `developer.url` is not allowed                                                                                                                                                                                                                                                                        |
+| `MANIFEST_DEPRECATED_TRIALML_PERMISSION`                | error    | A deprecated `trialML` permission is used in `permissions` or `optional_permissions`                                                                                                                                                                                                                                                                     |
 | `RESTRICTED_PERMISSION`                                 | error    | A permission requires "strict_min_version" to be set to a specific Firefox version                                                                                                                                                                                                                                                                       |
 | `ADDON_ID_REQUIRED`                                     | error    | The add-on ID is mandatory for Manifest Version 3 (and above) extensions                                                                                                                                                                                                                                                                                 |
 | `HIDDEN_NO_ACTION`                                      | error    | The `hidden` and `browser_action`/`page_action` (or `action`) properties are mutually exclusive                                                                                                                                                                                                                                                          |
@@ -147,11 +146,14 @@ Rules are sorted by severity.
 
 ### Static Theme / manifest.json
 
-| Message code                         | Severity | Description                                                 |
-| ------------------------------------ | -------- | ----------------------------------------------------------- |
-| `MANIFEST_THEME_IMAGE_MIME_MISMATCH` | warning  | Theme image file extension should match its mime type       |
-| `MANIFEST_THEME_IMAGE_NOT_FOUND`     | error    | Theme images must not be missing                            |
-| `MANIFEST_THEME_IMAGE_CORRUPTED`     | error    | Theme images must not be corrupted                          |
-| `MANIFEST_THEME_IMAGE_WRONG_EXT`     | error    | Theme images must have one of the supported file extensions |
-| `MANIFEST_THEME_IMAGE_WRONG_MIME`    | error    | Theme images mime type must be a supported format           |
-| `MANIFEST_THEME_LWT_ALIAS`           | error    | Theme LWT aliases are deprecated                            |
+| Message code                              | Severity | Description                                                                 |
+| ----------------------------------------- | -------- | --------------------------------------------------------------------------- |
+| `MANIFEST_THEME_CSS_GRADIENT_INVALID`     | error    | Theme CSS gradient must have valid parameters                               |
+| `MANIFEST_THEME_CSS_GRADIENT_MIN_VERSION` | error    | Theme CSS gradients require strict_min_version >= 153                       |
+| `MANIFEST_THEME_CSS_GRADIENT_UNSUPPORTED` | error    | Theme CSS gradient function must be one of the supported gradient functions |
+| `MANIFEST_THEME_IMAGE_MIME_MISMATCH`      | warning  | Theme image file extension should match its mime type                       |
+| `MANIFEST_THEME_IMAGE_NOT_FOUND`          | error    | Theme images must not be missing                                            |
+| `MANIFEST_THEME_IMAGE_CORRUPTED`          | error    | Theme images must not be corrupted                                          |
+| `MANIFEST_THEME_IMAGE_WRONG_EXT`          | error    | Theme images must have one of the supported file extensions                 |
+| `MANIFEST_THEME_IMAGE_WRONG_MIME`         | error    | Theme images mime type must be a supported format                           |
+| `MANIFEST_THEME_LWT_ALIAS`                | error    | Theme LWT aliases are deprecated                                            |

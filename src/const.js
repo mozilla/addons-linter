@@ -1,3 +1,5 @@
+import themeSchemaObject from 'schema/imported/theme';
+
 export const ESLINT_ERROR = 2;
 export const ESLINT_WARNING = 1;
 
@@ -38,8 +40,6 @@ export const EXTERNAL_RULE_MAPPING = {
 export const ESLINT_RULE_MAPPING = {
   'global-require-arg': ESLINT_WARNING,
   'no-document-write': ESLINT_WARNING,
-  'opendialog-nonlit-uri': ESLINT_WARNING,
-  'opendialog-remote-uri': ESLINT_WARNING,
   'webextension-api': ESLINT_WARNING,
   'webextension-deprecated-api': ESLINT_WARNING,
   'webextension-unsupported-api': ESLINT_WARNING,
@@ -85,8 +85,6 @@ export const PACKAGE_TYPES = {
   PACKAGE_MULTI,
   PACKAGE_SUBPACKAGE,
 };
-
-export const LOCAL_PROTOCOLS = ['chrome:', 'resource:'];
 
 export const MANIFEST_JSON = 'manifest.json';
 
@@ -153,6 +151,18 @@ export const FILE_EXTENSIONS_TO_MIME = {
 export const STATIC_THEME_IMAGE_MIMES = [
   ...new Set(Object.values(FILE_EXTENSIONS_TO_MIME)),
 ];
+
+export const SUPPORTED_CSS_GRADIENT_FUNCTIONS = new Set(
+  themeSchemaObject.types.ThemeCSSGradient.anyOf.map(
+    (variant) => Object.keys(variant.properties)[0]
+  )
+);
+
+// Matches only the instancePaths where ThemeBackground (and therefore
+// ThemeCSSGradient) is valid: additional_backgrounds array items and
+// theme_frame under theme or dark_theme.
+export const THEME_BACKGROUND_PATH_RE =
+  /^\/(theme|dark_theme)\/images\/(additional_backgrounds\/\d+|theme_frame)$/;
 
 // Mapping of "schema data paths" of the deprecated properties that we
 // issue warnings for.
@@ -231,7 +241,7 @@ export const MESSAGE_PLACEHOLDER_REGEXP = '\\$([a-zA-Z0-9_@]+)\\$';
 
 // yauzl should trow error with this message in case of corrupt zip file
 export const ZIP_LIB_CORRUPT_FILE_ERROR =
-  'end of central directory record signature not found';
+  'End of central directory record signature not found';
 
 // URLs in this array are restricted from being used in the manifest.json "homepage_url" prperty
 export const RESTRICTED_HOMEPAGE_URLS = [
@@ -246,6 +256,20 @@ export const RESTRICTED_PERMISSIONS = new Map([
   ['proxy', '91.1.0'],
 ]);
 
+// Trial permissions (optional-only permissions gating "trial" APIs) that have
+// been deprecated and should no longer be accepted in new submissions.
+// Add the permission name here when a trial API is retired.
+// Maps the permission name to the severity level ("warning" or "error") and
+// the message code reported when it is found in a manifest.
+// Note that we have to use the message code as a string literal here, because
+// the messages modules import this one.
+export const DEPRECATED_TRIAL_PERMISSIONS = new Map([
+  [
+    'trialML',
+    { severity: 'error', code: 'MANIFEST_DEPRECATED_TRIALML_PERMISSION' },
+  ],
+]);
+
 export const SCHEMA_KEYWORDS_CUSTOM = {
   MIN_MANIFEST_VERSION: 'min_manifest_version',
   MAX_MANIFEST_VERSION: 'max_manifest_version',
@@ -254,6 +278,7 @@ export const SCHEMA_KEYWORDS_CUSTOM = {
   // schema data as part of the schema data inmport and used by the linter to hook up
   // custom validation logic for privileged permissions.
   VALIDATE_PRIVILEGED_PERMISSIONS: 'validatePrivilegedPermissions',
+  VALIDATE_CSS_GRADIENT: 'validCSSGradient',
 };
 
 export const SCHEMA_KEYWORDS = {
@@ -266,6 +291,8 @@ export const SCHEMA_KEYWORDS = {
   // Non-standard JSONSchema keywords (defined and used by the Firefox and/or addons-linter).
   ...SCHEMA_KEYWORDS_CUSTOM,
 };
+
+export const CSS_GRADIENT_MIN_FIREFOX_VERSION = 153;
 
 // Default configuration values for the linter.
 export const DEFAULT_CONFIG = {

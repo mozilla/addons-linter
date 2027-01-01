@@ -9,8 +9,26 @@
       "name": "getLinkInfo",
       "type": "function",
       "description": "Returns the $(ref:NetworkLinkInfo) of the current network connection.",
-      "async": true,
-      "parameters": []
+      "async": "callback",
+      "parameters": [
+        {
+          "type": "function",
+          "name": "callback",
+          "parameters": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/types/NetworkLinkInfo"
+                },
+                {
+                  "name": "linkInfo",
+                  "description": "The link info of the current network connection."
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "events": [

@@ -532,6 +532,62 @@ export function manifestThemeImageMimeMismatch({ path, mime }) {
   };
 }
 
+export const MANIFEST_THEME_CSS_GRADIENT_INVALID =
+  'MANIFEST_THEME_CSS_GRADIENT_INVALID';
+export function manifestThemeCSSGradientInvalid({ functionName, params }) {
+  return {
+    code: MANIFEST_THEME_CSS_GRADIENT_INVALID,
+    message: i18n.sprintf(
+      i18n._('Theme CSS gradient "%(functionName)s" has invalid parameters'),
+      { functionName }
+    ),
+    description: i18n.sprintf(
+      i18n._('"%(functionName)s": "%(params)s" is not valid CSS'),
+      { functionName, params }
+    ),
+    file: MANIFEST_JSON,
+  };
+}
+
+export const MANIFEST_THEME_CSS_GRADIENT_UNSUPPORTED =
+  'MANIFEST_THEME_CSS_GRADIENT_UNSUPPORTED';
+export function manifestThemeCSSGradientFunctionUnsupported(functionName) {
+  return {
+    code: MANIFEST_THEME_CSS_GRADIENT_UNSUPPORTED,
+    message: i18n.sprintf(
+      i18n._('Theme CSS gradient function "%(functionName)s" is not supported'),
+      { functionName }
+    ),
+    description: i18n.sprintf(
+      i18n._(`"%(functionName)s" is not a supported CSS gradient function.
+        Supported functions are: linear-gradient, radial-gradient, conic-gradient,
+        repeating-linear-gradient, repeating-radial-gradient, repeating-conic-gradient`),
+      { functionName }
+    ),
+    file: MANIFEST_JSON,
+  };
+}
+
+export const MANIFEST_THEME_CSS_GRADIENT_MIN_VERSION =
+  'MANIFEST_THEME_CSS_GRADIENT_MIN_VERSION';
+export function manifestThemeCSSGradientMinVersion(minVersion) {
+  return {
+    code: MANIFEST_THEME_CSS_GRADIENT_MIN_VERSION,
+    message: i18n.sprintf(
+      i18n._(`Theme CSS gradients require "strict_min_version" to be set to "%(minVersion)s"
+        or above`),
+      { minVersion }
+    ),
+    description: i18n.sprintf(
+      i18n._(`CSS gradients in theme images are only supported in Firefox %(minVersion)s and
+        above. Please set "browser_specific_settings.gecko.strict_min_version" to "%(minVersion)s"
+        or higher in your manifest.json`),
+      { minVersion }
+    ),
+    file: MANIFEST_JSON,
+  };
+}
+
 export const PROP_NAME_MISSING = manifestPropMissing('name');
 
 export const NO_MESSAGES_FILE = {
@@ -680,6 +736,31 @@ export const RESTRICTED_HOMEPAGE_URL = {
     'Links directing to "addons.mozilla.org" are not allowed to be used for homepage'
   ),
   file: MANIFEST_JSON,
+};
+
+export const MANIFEST_DEPRECATED_TRIALML_PERMISSION =
+  'MANIFEST_DEPRECATED_TRIALML_PERMISSION';
+
+export const manifestDeprecatedTrialPermission = (
+  code,
+  permission,
+  instancePath
+) => {
+  return {
+    code,
+    message: i18n.sprintf(
+      i18n._(`The "%(permission)s" trial permission is deprecated and
+        can no longer be used.`),
+      { permission }
+    ),
+    description: i18n.sprintf(
+      i18n._(`The trial API behind the "%(permission)s" permission has been
+        discontinued. Please remove it from your manifest.json.`),
+      { permission }
+    ),
+    instancePath,
+    file: MANIFEST_JSON,
+  };
 };
 
 export const RESTRICTED_PERMISSION = 'RESTRICTED_PERMISSION';

@@ -7,6 +7,7 @@ import action from './action.json';
 import browserAction from './browser_action.json';
 import browserSettings from './browser_settings.json';
 import browsingData from './browsing_data.json';
+import builtin_widget from './builtin_widget.json';
 import captivePortal from './captive_portal.json';
 import chrome_settings_overrides from './chrome_settings_overrides.json';
 import clipboard from './clipboard.json';
@@ -34,7 +35,6 @@ import contextMenus from './context_menus.json';
 import menus from './menus.json';
 import native_manifest from './native_manifest.json';
 import networkStatus from './network_status.json';
-import normandyAddonStudy from './normandyAddonStudy.json';
 import notifications from './notifications.json';
 import omnibox from './omnibox.json';
 import pageAction from './page_action.json';
@@ -42,6 +42,7 @@ import permissions from './permissions.json';
 import pkcs11 from './pkcs11.json';
 import privacy from './privacy.json';
 import proxy from './proxy.json';
+import publicSuffix from './public_suffix.json';
 import runtime from './runtime.json';
 import scripting from './scripting.json';
 import search from './search.json';
@@ -69,6 +70,7 @@ export default [
   browserAction,
   browserSettings,
   browsingData,
+  builtin_widget,
   captivePortal,
   chrome_settings_overrides,
   clipboard,
@@ -96,7 +98,6 @@ export default [
   menus,
   native_manifest,
   networkStatus,
-  normandyAddonStudy,
   notifications,
   omnibox,
   pageAction,
@@ -104,6 +105,7 @@ export default [
   pkcs11,
   privacy,
   proxy,
+  publicSuffix,
   runtime,
   scripting,
   search,

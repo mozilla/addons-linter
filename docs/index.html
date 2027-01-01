@@ -46,11 +46,6 @@
 <td>This is version of a JS library is known and generally accepted.</td>
 </tr>
 <tr>
-<td><code>OPENDIALOG_NONLIT_URI</code></td>
-<td>notice</td>
-<td>openDialog called with non-literal parameter.</td>
-</tr>
-<tr>
 <td><code>UNEXPECTED_GLOBAL_ARG</code></td>
 <td>warning</td>
 <td>Unexpected global passed as an argument.</td>
@@ -59,11 +54,6 @@
 <td><code>NO_IMPLIED_EVAL</code></td>
 <td>warning</td>
 <td>disallow the use of <code>eval()</code>-like methods.</td>
-</tr>
-<tr>
-<td><code>OPENDIALOG_REMOTE_URI</code></td>
-<td>warning</td>
-<td>openDialog called with non-local URI.</td>
 </tr>
 <tr>
 <td><code>NO_DOCUMENT_WRITE</code></td>
@@ -549,6 +539,11 @@
 <td>Linking to addons.mozilla.org in <code>homepage_url</code> or <code>developer.url</code> is not allowed</td>
 </tr>
 <tr>
+<td><code>MANIFEST_DEPRECATED_TRIALML_PERMISSION</code></td>
+<td>error</td>
+<td>A deprecated <code>trialML</code> permission is used in <code>permissions</code> or <code>optional_permissions</code></td>
+</tr>
+<tr>
 <td><code>RESTRICTED_PERMISSION</code></td>
 <td>error</td>
 <td>A permission requires &quot;strict_min_version&quot; to be set to a specific Firefox version</td>
@@ -645,6 +640,21 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>MANIFEST_THEME_CSS_GRADIENT_INVALID</code></td>
+<td>error</td>
+<td>Theme CSS gradient must have valid parameters</td>
+</tr>
+<tr>
+<td><code>MANIFEST_THEME_CSS_GRADIENT_MIN_VERSION</code></td>
+<td>error</td>
+<td>Theme CSS gradients require strict_min_version &gt;= 153</td>
+</tr>
+<tr>
+<td><code>MANIFEST_THEME_CSS_GRADIENT_UNSUPPORTED</code></td>
+<td>error</td>
+<td>Theme CSS gradient function must be one of the supported gradient functions</td>
+</tr>
 <tr>
 <td><code>MANIFEST_THEME_IMAGE_MIME_MISMATCH</code></td>
 <td>warning</td>

@@ -41,7 +41,8 @@
         },
         "description": {
           "type": "string",
-          "preprocess": "localize"
+          "preprocess": "localize",
+          "maxLength": 250
         },
         "author": {
           "type": "string",
@@ -220,7 +221,6 @@
                   }
                 },
                 "content_security_policy": {
-                  "onError": "warn",
                   "anyOf": [
                     {
                       "max_manifest_version": 2,
@@ -235,9 +235,35 @@
                           "type": "string",
                           "format": "contentSecurityPolicy",
                           "description": "The Content Security Policy used for extension pages."
+                        },
+                        "sandbox": {
+                          "type": "string",
+                          "format": "contentSecurityPolicySandbox",
+                          "description": "The content security policy used for sandboxed extension pages."
                         }
                       }
                     }
+                  ]
+                },
+                "sandbox": {
+                  "type": "object",
+                  "properties": {
+                    "pages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The list of pages in the form of globs to serve as sandboxed extension pages."
+                    },
+                    "content_security_policy": {
+                      "type": "string",
+                      "max_manifest_version": 2,
+                      "format": "contentSecurityPolicySandbox",
+                      "description": "The content security policy used for sandboxed extension pages."
+                    }
+                  },
+                  "required": [
+                    "pages"
                   ]
                 },
                 "permissions": {
@@ -418,6 +444,9 @@
         },
         {
           "$ref": "browserAction#/definitions/WebExtensionManifest"
+        },
+        {
+          "$ref": "builtin_widget#/definitions/WebExtensionManifest"
         },
         {
           "$ref": "chrome_settings_overrides#/definitions/WebExtensionManifest"
@@ -635,6 +664,9 @@
           "$ref": "menus#/definitions/OptionalPermissionNoPrompt"
         },
         {
+          "$ref": "publicSuffix#/definitions/OptionalPermissionNoPrompt"
+        },
+        {
           "$ref": "scripting#/definitions/OptionalPermissionNoPrompt"
         },
         {
@@ -744,9 +776,6 @@
         },
         {
           "$ref": "networkStatus#/definitions/PermissionPrivileged"
-        },
-        {
-          "$ref": "normandyAddonStudy#/definitions/PermissionPrivileged"
         },
         {
           "$ref": "telemetry#/definitions/PermissionPrivileged"

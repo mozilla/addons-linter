@@ -183,6 +183,17 @@ describe('JavaScript Scanner', () => {
     }
   );
 
+  it('should support the "with" import attributes', async () => {
+    const code = `(async () => {
+      const data = await import("./module.json", { with: { type: "json" } });
+    })();`;
+
+    const jsScanner = new JavaScriptScanner(code, 'code.js');
+
+    const { linterMessages } = await jsScanner.scan();
+    expect(linterMessages).toEqual([]);
+  });
+
   it('should support numeric separators', async () => {
     const code = 'const num = 1_0;';
 
@@ -391,7 +402,7 @@ describe('JavaScript Scanner', () => {
     await runJsScanner(jsScanner);
     // This is the number of custom ESLint rules we have in addons-linter. When
     // adding a new rule, please increase this value.
-    expect(jsScanner._rulesProcessed).toEqual(15);
+    expect(jsScanner._rulesProcessed).toEqual(13);
   });
 
   TEMPORARY_APIS.forEach((api) => {

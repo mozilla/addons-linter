@@ -69,7 +69,7 @@ When you create a [pull request](https://help.github.com/articles/creating-a-pul
 
 The issue number in this case is "123." The word _Fixes_ is magical; GitHub will automatically close the issue when your pull request is merged.
 
-Please run [Prettier](https://github.com/mozilla/addons-linter/blob/master/README.md#Prettier) to format your code.
+Please run [Prettier](https://github.com/mozilla/addons-linter/blob/main/README.md#Prettier) to format your code.
 
 # Writing commit messages
 

@@ -1,8 +1,8 @@
-[![CircleCI](https://circleci.com/gh/mozilla/addons-linter.svg?style=svg)](https://circleci.com/gh/mozilla/addons-linter) [![codecov](https://codecov.io/gh/mozilla/addons-linter/branch/master/graph/badge.svg)](https://codecov.io/gh/mozilla/addons-linter) [![npm version](https://badge.fury.io/js/addons-linter.svg)](https://badge.fury.io/js/addons-linter)
+[![codecov](https://codecov.io/gh/mozilla/addons-linter/branch/main/graph/badge.svg)](https://codecov.io/gh/mozilla/addons-linter) [![npm version](https://badge.fury.io/js/addons-linter.svg)](https://badge.fury.io/js/addons-linter)
 
 # addons-linter
 
-The Add-ons Linter is being used by [web-ext](https://github.com/mozilla/web-ext/) and [addons.mozilla.org](https://github.com/mozilla/addons-server/) to lint [WebExtensions](https://developer.mozilla.org/en-US/Add-ons/WebExtensions).
+The Add-ons Linter is being used by [web-ext](https://github.com/mozilla/web-ext/) and [addons.mozilla.org](https://github.com/mozilla/addons-server/) to lint [WebExtensions](https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions).
 
 It can also be used as a standalone binary and library.
 
@@ -130,7 +130,7 @@ bin/addons-linter my-addon.zip
 
 ### Required Node version
 
-addons-linter requires Node.js v20 or greater. Have a look at our `.circleci/config.yml` file which Node.js versions we officially test.
+addons-linter requires Node.js v22 or greater. Have a look at our `.github/workflows/ci.yml` file which Node.js versions we officially test.
 
 Using nvm is probably the easiest way to manage multiple Node versions side by side. See [nvm on GitHub](https://github.com/creationix/nvm) for more details.
 
@@ -144,18 +144,18 @@ npm install
 
 #### npm scripts
 
-| Script                          | Description                                                                      |
-| ------------------------------- | -------------------------------------------------------------------------------- |
-| npm test                        | Runs the tests (watches for changes)                                             |
-| npm [run] build                 | Builds the lib (used by CI)                                                      |
-| npm run test-coverage           | Runs the tests with coverage (watches for changes)                               |
-| npm run test-once               | Runs the tests once                                                              |
-| npm run lint                    | Runs ESLint                                                                      |
-| npm run test-coverage-once      | Runs the tests once with coverage                                                |
-| npm run test-integration-linter | Runs our integration test-suite                                                  |
-| npm run prettier                | Automatically format the whole code-base with Prettier                           |
-| npm run prettier-ci             | Run [Prettier][] and fail if some code has been changed without being formatted  |
-| npm run prettier-dev            | Automatically compare and format modified source files against the master branch |
+| Script                          | Description                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------- |
+| npm test                        | Runs the tests (watches for changes)                                            |
+| npm [run] build                 | Builds the lib (used by CI)                                                     |
+| npm run test-coverage           | Runs the tests with coverage (watches for changes)                              |
+| npm run test-once               | Runs the tests once                                                             |
+| npm run lint                    | Runs ESLint                                                                     |
+| npm run test-coverage-once      | Runs the tests once with coverage                                               |
+| npm run test-integration-linter | Runs our integration test-suite                                                 |
+| npm run prettier                | Automatically format the whole code-base with Prettier                          |
+| npm run prettier-ci             | Run [Prettier][] and fail if some code has been changed without being formatted |
+| npm run prettier-dev            | Automatically compare and format modified source files against the main branch  |
 
 ### Building
 
@@ -219,9 +219,7 @@ Lastly when the processing is complete the linter will output the collected data
 
 ## Deploys
 
-We deploy to npm automatically using Circle CI. To release a new version, increment the version in `package.json` and create a PR. Make sure your version number conforms to the [semver][] format eg: `0.2.1`.
-
-After merging the PR, [create a new release][new release] with the same tag name as your new version. Once the build passes it will deploy. Magic! ✨
+This project follows the [semantic versioning](https://semver.org/) specification. To release a new version of this library on npmjs.org, please see [our release process][].
 
 ## Dispensary
 
@@ -279,6 +277,5 @@ Firefox name or logo.
 
 For more information, see: https://www.mozilla.org/foundation/licensing.html
 
-[new release]: https://github.com/mozilla/addons-linter/releases/new
-[semver]: http://semver.org/
+[our release process]: https://github.com/mozilla/addons/tree/1.2/.github/actions/release#release-process
 [prettier]: https://prettier.io/

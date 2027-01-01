@@ -16,7 +16,6 @@ import {
   ignorePrivateFunctions,
   isBrowserNamespace,
   isCompatible,
-  isLocalUrl,
   isToolkitVersionString,
   isValidVersionString,
   normalizePath,
@@ -90,6 +89,30 @@ describe('sprintf()', () => {
     expect(i18n.sprintf(i18n._('Max size: %(value)d'), { value })).toEqual(
       'Max size: 123'
     );
+  });
+
+  it('should replace a placeholder more than once', () => {
+    expect(
+      i18n.sprintf(i18n._('%(name)s is %(name)s'), { name: 'foo' })
+    ).toEqual('foo is foo');
+
+    expect(i18n.sprintf(i18n._('%(value)d + %(value)d'), { value: 1 })).toEqual(
+      '1 + 1'
+    );
+  });
+
+  it('should not re-scan replacement values for placeholders', () => {
+    expect(i18n.sprintf(i18n._('%(a)s'), { a: '%(b)s', b: 'X' })).toEqual(
+      '%(b)s'
+    );
+  });
+
+  it('should leave unknown placeholders untouched', () => {
+    expect(i18n.sprintf(i18n._('%(unknown)s'), {})).toEqual('%(unknown)s');
+  });
+
+  it('should not resolve inherited properties', () => {
+    expect(i18n.sprintf(i18n._('%(__proto__)s'), {})).toEqual('%(__proto__)s');
   });
 });
 
@@ -252,40 +275,6 @@ describe('getPackageTypeAsString()', () => {
     expect(() => {
       getPackageTypeAsString('whatevs');
     }).toThrow('Invalid package type constant "whatevs"');
-  });
-});
-
-describe('isLocalUrl', () => {
-  it('should not match remote urls', () => {
-    expect(isLocalUrl('http://foo.com')).toBeFalsy();
-    expect(isLocalUrl('https://foo.com')).toBeFalsy();
-    expect(isLocalUrl('ftp://foo.com')).toBeFalsy();
-    expect(isLocalUrl('//foo.com')).toBeFalsy();
-  });
-
-  it('should not match data uri', () => {
-    expect(
-      isLocalUrl(
-        'data:image/gif;base64,R0' +
-          'lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
-      )
-    ).toBeFalsy();
-  });
-
-  it('should match chrome protocol', () => {
-    expect(isLocalUrl('chrome://bar/foo')).toBeTruthy();
-  });
-
-  it('should match resource protocol', () => {
-    expect(isLocalUrl('resource://bar/foo')).toBeTruthy();
-  });
-
-  it('should match non-remote urls starting with /', () => {
-    expect(isLocalUrl('/bar/foo')).toBeTruthy();
-  });
-
-  it('should match non-remote urls starting with alpha', () => {
-    expect(isLocalUrl('bar')).toBeTruthy();
   });
 });
 
@@ -551,6 +540,26 @@ describe('isCompatible', () => {
 
   it('should be true if the given key path is not in the object', () => {
     expect(isCompatible(getBCD({}), 'foo.bar', 60, 'firefox')).toBe(true);
+  });
+
+  it('should use the legacy BCD namespace for Manifest V2 APIs', () => {
+    const legacyBCD = getBCD({
+      userScripts: {
+        __compat: { support: { firefox: { version_added: '136' } } },
+      },
+      userScripts_legacy: {
+        onBeforeScript: {
+          __compat: { support: { firefox: { version_added: '68' } } },
+        },
+      },
+    });
+
+    expect(
+      isCompatible(legacyBCD, 'userScripts.onBeforeScript', 128, 'firefox', 2)
+    ).toBe(true);
+    expect(
+      isCompatible(legacyBCD, 'userScripts.onBeforeScript', 128, 'firefox', 3)
+    ).toBe(false);
   });
 
   it('should be true if the given key path has a compatibility of false', () => {

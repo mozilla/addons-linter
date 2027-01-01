@@ -1,10 +1,8 @@
-import url from 'url';
-
-import upath from 'upath';
+import * as upath from 'upath';
 import semver from 'semver';
 import { oneLine } from 'common-tags';
 
-import { PACKAGE_TYPES, LOCAL_PROTOCOLS } from 'const';
+import { PACKAGE_TYPES } from 'const';
 
 const SOURCE_MAP_RE = /\/\/[#@]\s(source(?:Mapping)?URL)=\s*(\S+)/;
 // For MV2 add-ons, Firefox's version format is laxer than Chrome's, it accepts:
@@ -141,14 +139,12 @@ function oneLineTranslationString(translationKey) {
 // re-enable localization of the project in the future.
 export const i18n = Object.freeze({
   _: (str) => oneLineTranslationString(str),
-  sprintf: (fmt, args) => {
-    let str = fmt;
-    // Replace every `%(key)s` or `%(key)d` placeholder with the actual value.
-    for (const key of Object.keys(args)) {
-      str = str.replace(new RegExp(`%\\(${key}\\)(d|s)`), args[key]);
-    }
-    return str;
-  },
+  sprintf: (fmt, args) =>
+    // Replace every `%(key)s` or `%(key)d` placeholder with the actual value
+    // in a single pass so replacement values are never re-scanned.
+    fmt.replace(/%\((\w+)\)(d|s)/g, (full, key) =>
+      Object.hasOwn(args, key) ? args[key] : full
+    ),
 });
 
 /*
@@ -208,23 +204,6 @@ export function ensureFilenameExists(filename) {
   if (typeof filename !== 'string' || filename.length < 1) {
     throw new Error('Filename is required');
   }
-}
-
-export function isLocalUrl(urlInput) {
-  const parsedUrl = url.parse(urlInput);
-  const { protocol, path } = parsedUrl;
-
-  // Check protocol is chrome: or resource: if set.
-  // Details on the chrome protocol are here: https://goo.gl/W52T0Q
-  // Details on resource protocol are here: https://goo.gl/HHqeJA
-  if (protocol && !LOCAL_PROTOCOLS.includes(protocol)) {
-    return false;
-  }
-  // Disallow protocol-free remote urls.
-  if (path.startsWith('//')) {
-    return false;
-  }
-  return true;
 }
 
 export function apiToMessage(string) {
@@ -422,9 +401,20 @@ export function firstStableVersion(supportInfo) {
   }, false);
 }
 
-export function isCompatible(bcd, path, minVersion, application) {
+export function isCompatible(
+  bcd,
+  path,
+  minVersion,
+  application,
+  manifestVersion
+) {
   const steps = path.split('.');
   let { api } = bcd.webextensions;
+
+  if (manifestVersion === 2 && steps[0] === 'userScripts') {
+    steps[0] = 'userScripts_legacy';
+  }
+
   for (const step of steps) {
     if (Object.prototype.hasOwnProperty.call(api, step)) {
       api = api[step];
@@ -472,7 +462,13 @@ export function createCompatibilityRule(
           const api = `${namespace}.${property}`;
           if (
             hasBrowserApi(namespace, property, addonMetadata) &&
-            !isCompatible(bcd, api, minVersion, application)
+            !isCompatible(
+              bcd,
+              api,
+              minVersion,
+              application,
+              addonMetadata.manifestVersion
+            )
           ) {
             context.report(node, message.messageFormat, {
               api,
