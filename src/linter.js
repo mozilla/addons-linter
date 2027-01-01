@@ -1,7 +1,6 @@
 import path from 'path';
 import util from 'node:util';
 
-import chalk from 'chalk';
 import { oneLine } from 'common-tags';
 import { lstat } from 'addons-scanner-utils/io/utils';
 import {
