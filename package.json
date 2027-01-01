@@ -50,7 +50,6 @@
     "addons-scanner-utils": "17.4.0",
     "ajv": "8.20.0",
     "cheerio": "1.2.0",
-    "columnify": "1.6.0",
     "common-tags": "1.8.2",
     "css-tree": "3.2.1",
     "deepmerge": "4.3.1",
